@@ -1,0 +1,157 @@
+3. React – Concepts and explanations
+3.1 useState
+We studied how useState manages component state.
+const [count, setCount] = useState(0);
+
+
+- count holds the current state.
+- setCount updates the state.
+- Updating state schedules a component render.
+Example:
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {count}
+    </button>
+  );
+}
+
+
+3.2 Controlled Inputs
+We learned that a controlled input gets its value from React state.
+const [search, setSearch] = useState("");
+
+<input
+  value={search}
+  onChange={(event) => setSearch(event.target.value)}
+/>
+
+
+This keeps the input value synchronized with React state.
+
+We also discussed why clearing the input must update the state to an empty string.
+3.3 Array filter()
+We used JavaScript's filter() method to select users based on conditions.
+const users = [
+  { id: 1, name: "Imran", active: true },
+  { id: 2, name: "Rahul", active: false },
+  { id: 3, name: "Amit", active: true }
+];
+
+const activeUsers = users.filter(user => user.active);
+
+
+filter() returns a new array containing only the elements that satisfy the condition.
+3.4 Case-insensitive search
+We learned how to search without considering uppercase or lowercase differences.
+const searchMatches = user.name
+  .toLowerCase()
+  .includes(search.toLowerCase());
+
+
+For example, searching for im, IM, or Im can match the name Imran.
+
+We also used trim() to remove unnecessary spaces from the beginning and end of the search value.
+3.5 Combining conditions using &&
+We needed to apply two conditions together:
+- User's name must match the search.
+- User must be active if the Active Users toggle is enabled.
+return searchMatches && activeMatches;
+
+
+The && operator returns true only when both conditions are true.
+3.6 Derived State
+This was an important concept in our practical exercise.
+
+We discussed why we should not create another state variable for filteredUsers when it can be calculated from existing state.
+
+Instead of doing this:
+const [users, setUsers] = useState([]);
+const [filteredUsers, setFilteredUsers] = useState([]);
+
+
+We calculate the filtered list directly:
+const filteredUsers = users.filter(user => {
+  return user.active;
+});
+
+
+This avoids unnecessary state and synchronization problems.
+3.7 useMemo
+We studied how useMemo caches the result of a calculation.
+const filteredUsers = useMemo(() => {
+  return users.filter(user =>
+    user.name.toLowerCase().includes(search.toLowerCase())
+  );
+}, [users, search]);
+
+
+The calculation runs again when a dependency changes.
+
+Important points we discussed:
+- useMemo does not stop the component from rendering.
+- It can avoid repeating an expensive calculation when dependencies have not changed.
+- React compares dependencies using Object.is.
+- It is a performance optimization, not a requirement for every calculation.
+- For a small user list, normal filtering may be sufficient.
+
+4. React – Practical exercise we solved
+Completed
+Task: Build a searchable and filterable user list.
+
+We worked with a list of users such as Imran, Rahul, Amit, Priya, and John.
+
+The component needed to support:
+1. Search by user name.
+2. Case-insensitive search.
+3. Partial name matching.
+4. An Active Users toggle.
+5. Both filters working together.
+6. Displaying the filtered results.
+7. Correctly clearing the search input.
+Final filtering logic
+const filteredUsers = users.filter(user => {
+  const searchMatches = user.name
+    .toLowerCase()
+    .includes(filterValue.trim().toLowerCase());
+
+  const activeMatches = !activeUserToggle || user.active;
+
+  return searchMatches && activeMatches;
+});
+
+
+Understanding this important condition
+const activeMatches = !activeUserToggle || user.active;
+
+
+Let's understand it:
+Toggle	User active?	Result
+OFF	Yes	true
+OFF	No	true
+ON	Yes	true
+ON	No	false
+
+When the toggle is OFF, all users can pass the active condition. When it is ON, only active users pass.
+Questions we answered during the exercise
+Question 1: Why do we use &&?
+
+Because both the search condition and active condition must be satisfied.
+
+Question 2: Why do we use !activeUserToggle || user.active?
+
+Because when the toggle is disabled, we don't want to restrict the list to active users.
+
+Question 3: Why don't we use separate state for filteredUsers?
+
+Because filtered users can be calculated from the original user list and current filter values. Keeping duplicate state can cause inconsistent data.
+
+Question 4: What happens when an unrelated count state changes?
+
+The component can render again. However, if the useMemo dependencies haven't changed, React can reuse the previously calculated filtered list.
+
+Question 5: Does useMemo prevent re-rendering?
+
+No. It memoizes a calculation result, not the component itself.
