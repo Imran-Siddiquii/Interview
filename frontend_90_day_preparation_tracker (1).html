@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>90-Day Frontend Engineer Job Preparation Tracker</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#182235;--muted:#667085;--line:#e5e9f1;--brand:#3659d9;--brand2:#eaf0ff;--green:#13845b;--amber:#a66308;--red:#c0394b;--shadow:0 8px 28px rgba(25,40,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(125deg,#111b31,#263f83);color:#fff;padding:34px max(20px,calc((100% - 1180px)/2)) 28px}
+header .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:700}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.15;margin:9px 0}
+header p{margin:8px 0 0;color:#dbe4ff;max-width:760px}
+.wrap{max-width:1180px;margin:22px auto;padding:0 18px 60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-4px}
+.stat,.panel,.day-card,.phase{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.stat{padding:16px}.stat strong{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:18px;margin-top:16px}
+.progress-track{height:10px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:10px 0 5px}.progress-fill{height:100%;background:linear-gradient(90deg,#3659d9,#20a47a);width:0;transition:width .2s}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea,button{font:inherit}input[type="search"],input[type="date"],select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:9px;padding:9px 13px;background:var(--brand);color:#fff;font-weight:650;cursor:pointer}
+button.secondary{background:#eef1f7;color:#27334b}button.danger{background:#fff0f1;color:var(--red)}
+button:hover{filter:brightness(.97)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.phase{margin-top:17px;overflow:hidden}
+.phase-head{padding:15px 18px;background:#f9faff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.phase-head h2{font-size:17px;margin:0}.phase-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.phase-progress{font-size:12px;color:var(--muted);white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:13px}
+.day-card{box-shadow:none;padding:15px;border-radius:12px;min-width:0}
+.day-card.completed{border-color:#9bd7bd;background:#fbfffd}
+.day-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.day-num{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:.08em;text-transform:uppercase}
+.day-card h3{font-size:16px;margin:3px 0 8px}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--brand2);color:var(--brand);white-space:nowrap}
+.day-card.completed .pill{background:#e4f7ee;color:var(--green)}
+.detail{margin:8px 0}.detail b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.detail p{margin:0;font-size:13px}
+.day-check{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-weight:650;font-size:13px}
+.day-check input{width:17px;height:17px;accent-color:var(--green)}
+.notes{width:100%;margin-top:9px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;resize:vertical;min-height:48px}
+.small{font-size:12px;color:var(--muted)}
+.weekly{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.week{border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;gap:9px;align-items:flex-start}
+.week input{margin-top:4px;accent-color:var(--green)}.week strong{font-size:13px}.week span{display:block;font-size:12px;color:var(--muted)}
+.schedule{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.slot{padding:12px;border:1px solid var(--line);border-radius:10px}.slot strong{display:block;font-size:14px}.slot span{font-size:12px;color:var(--muted)}
+.resources a{color:var(--brand);text-decoration:none}.resources a:hover{text-decoration:underline}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.days{grid-template-columns:1fr}.weekly{grid-template-columns:1fr}.schedule{grid-template-columns:repeat(2,1fr)}.phase-head{align-items:flex-start;flex-direction:column}}
+@media print{body{background:#fff}.toolbar,.filters,button,.notes{display:none!important}.stat,.panel,.phase,.day-card{box-shadow:none;break-inside:avoid}.days{grid-template-columns:1fr 1fr}header{background:#fff;color:#111;padding:20px}.phase-head{background:#fff}}
+.day-card.today{outline:2px solid var(--brand)}
+.detail.career,.detail.light{padding:6px 8px;border-radius:6px;border-left:3px solid var(--green);background:#f1f8f4}.detail.light{border-color:var(--amber);background:#fff8e6}
+.t{width:100%;border-collapse:collapse;font-size:12px}.t th,.t td{border-bottom:1px solid var(--line);padding:4px;text-align:left}.t input,.t select{width:100%;min-width:70px;padding:5px;font-size:12px;border:1px solid var(--line);border-radius:6px}.tw{overflow-x:auto;margin-top:10px}
+.stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}@media(max-width:760px){.stories{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Personal learning dashboard · 2026</div>
+  <h1>90-Day Frontend Engineer Preparation</h1>
+  <p>For a 4+ year React / Frontend Engineer targeting product companies and ₹14–18 LPA. Four focused hours per day, a light day every 7th day, applications from Day 23 and mocks from Day 30. Track each day, record notes, and review weekly progress.</p>
+</header>
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><strong id="doneCount">0 / 90</strong><span>Days completed</span></div>
+    <div class="stat"><strong id="percent">0%</strong><span>Overall progress</span></div>
+    <div class="stat"><strong id="streak">0</strong><span>Longest run of completed days</span></div>
+    <div class="stat"><strong id="remaining">90</strong><span id="remainingLbl">Days remaining</span></div>
+  </section>
+  <section class="panel">
+    <div class="toolbar"><div><strong>Overall preparation progress</strong><div class="small"><span id="backupNote">Your progress and notes are saved in this browser on this device.</span></div></div><div class="controls"><button class="secondary" id="exportBtn">Export progress</button><button class="secondary" id="importBtn">Import progress</button><button class="secondary" onclick="window.print()">Print plan</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+    <div class="progress-track"><div class="progress-fill" id="overallBar"></div></div><div class="small" id="progressLabel">Keep going — consistency matters more than speed.</div>
+  </section>
+  <section class="panel">
+    <div class="toolbar">
+      <div><strong>Plan settings</strong><div class="small">Set the date you begin. Today's card is highlighted and the tracker shows whether you are behind.</div></div>
+      <label class="small">Start date <input type="date" id="startDate"></label>
+    </div>
+    <div class="schedule">
+      <div class="slot"><strong>90 min</strong><span>Main technology learning</span></div>
+      <div class="slot"><strong>60 min</strong><span>Hands-on coding</span></div>
+      <div class="slot"><strong>45 min</strong><span>DSA practice</span></div>
+      <div class="slot"><strong>45 min</strong><span>Interview questions + revision (also used for career tasks)</span></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="toolbar"><div><strong>Daily plan</strong><div class="small">Mark a day complete only after doing the learning and practical work. Add notes about doubts or interview questions.</div></div></div>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Search topics, tasks or keywords…">
+      <select id="phaseFilter"><option value="all">All phases</option><option value="1">Phase 1 · JavaScript</option><option value="2">Phase 2 · React</option><option value="3">Phase 3 · TypeScript + Next.js</option><option value="4">Phase 4 · DSA + machine coding</option><option value="5">Phase 5 · Testing + architecture</option><option value="6">Phase 6 · Interviews</option></select>
+      <select id="statusFilter"><option value="all">All days</option><option value="todo">Not completed</option><option value="done">Completed</option></select>
+    </div>
+  </section>
+  <div id="curriculum"></div>
+  <section class="panel">
+    <h2 style="margin:0 0 4px;font-size:18px">Weekly review checklist</h2>
+    <p class="small">At the end of each week, check whether you can explain and apply the topics without relying on notes.</p>
+    <div class="weekly" id="weekly"></div>
+  </section>
+  <section class="panel"><strong>Weekly outcomes log</strong><div class="small">Track outputs, not just hours. Fill in at each weekly review.</div><div class="tw"><table class="t" id="logT"></table></div></section>
+  <section class="panel"><div class="toolbar"><div><strong>DSA problem tracker</strong><div class="small" id="dsaSum"></div></div><button id="addDsa">Add problem</button></div><div class="tw"><table class="t" id="dsaT"></table></div></section>
+  <section class="panel"><div class="toolbar"><div><strong>Job pipeline</strong><div class="small">Start applying by Day 23: about 5 applications and 3 referral asks per week.</div></div><button id="addJob">Add row</button></div><div class="tw"><table class="t" id="jobT"></table></div></section>
+  <section class="panel"><strong>Story bank (STAR)</strong><div class="small">One story per week: your role, decision, trade-off and a measured result.</div><div class="stories" id="stories"></div></section>
+  <section class="panel resources">
+    <h2 style="margin:0 0 8px;font-size:18px">Core learning resources</h2>
+    <ul>
+      <li><a href="https://javascript.info/" target="_blank" rel="noopener">JavaScript.info</a> — JavaScript fundamentals and advanced concepts.</li>
+      <li><a href="https://react.dev/learn" target="_blank" rel="noopener">React documentation</a> — React concepts and hooks.</li>
+      <li><a href="https://www.typescriptlang.org/docs/" target="_blank" rel="noopener">TypeScript Handbook</a> — types, generics and narrowing.</li>
+      <li><a href="https://nextjs.org/docs" target="_blank" rel="noopener">Next.js documentation</a> — App Router and production features.</li>
+      <li><a href="https://leetcode.com/" target="_blank" rel="noopener">LeetCode</a> and <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode Roadmap</a> — DSA practice.</li>
+      <li><a href="https://testing-library.com/docs/react-testing-library/intro/" target="_blank" rel="noopener">React Testing Library</a> and <a href="https://playwright.dev/docs/intro" target="_blank" rel="noopener">Playwright</a> — testing.</li>
+      <li><a href="https://web.dev/learn/performance/" target="_blank" rel="noopener">web.dev Performance</a> — frontend performance.</li>
+    </ul>
+    <p class="small">Suggested DSA target: approximately 60–70 carefully understood problems, prioritizing arrays, strings, hash maps, two pointers, sliding window, stacks, binary search, recursion and basic trees. Do not chase problem counts at the expense of understanding.</p>
+  </section>
+  <footer>Progress is stored locally in this browser. Export a JSON backup regularly, especially before clearing browser data or changing devices.</footer>
+</main>
+<script>
+const days = [
+[1,1,"JavaScript execution context and call stack","Global Execution Context, Function Execution Context, call stack and how JavaScript executes code.","Trace a nested function call. Explain the execution order and draw the call stack.","Explain how variables and functions are created and accessed."],
+[2,1,"Hoisting, scope and Temporal Dead Zone","var, let, const, hoisting, block scope, function scope and TDZ.","Solve 15 output-based questions and write examples demonstrating each behavior.","Explain why accessing a let variable before declaration throws an error."],
+[3,1,"Lexical scope and closures","Scope chain, lexical environment and closure behavior.","Build a private counter and a function factory using closures.","Explain a practical use case for closures."],
+[4,1,"this, call, apply and bind","How this is determined; call, apply and bind behavior.","Implement a simplified bind function and test different invocation patterns.","Explain this in regular functions versus arrow functions."],
+[5,1,"Prototypes and inheritance","Prototype chain, constructor functions, classes and inheritance.","Create objects with shared methods and demonstrate prototype lookup.","Explain prototypal inheritance."],
+[6,1,"Types, references and copying","Primitive vs reference values, equality, shallow copy and deep copy.","Implement a safe deep-clone approach for common JSON-compatible data; identify its limitations.","Explain mutation bugs caused by shared references."],
+[7,1,"JavaScript revision and assessment","Review Days 1–6 and revisit weak concepts.","Complete a 30-question output-based test; review every incorrect answer.","Explain five difficult concepts without notes."],
+[8,1,"Event loop and task queues","Call stack, browser APIs, tasks, microtasks and rendering opportunities.","Predict the output of at least 10 event-loop examples.","Explain the ordering of synchronous code, promises and timers."],
+[9,1,"Promises, chaining and combinators","Promise states, then/catch/finally, error propagation; all, allSettled, race, any.","Write chains for success and failure; implement a simplified Promise.all and test rejection.","Choose the right combinator and explain chaining."],
+[10,1,"Polyfills and functional utilities","map, filter, reduce, flat, bind, curry, compose, memoize and a small EventEmitter.","Implement each from scratch with edge-case tests.","Write a polyfill live in 10 minutes without notes."],
+[11,1,"async/await and API concurrency","Async functions, error handling, sequential vs parallel requests and AbortController.","Build a small data loader that handles concurrent requests and failures.","Explain when parallel requests are appropriate."],
+[12,1,"Debouncing and throttling","Use cases, timers, closures and cancellation.","Implement debounce and throttle from scratch; test search input behavior.","Explain the difference and trade-offs."],
+[13,1,"CSS layout: flexbox and grid","Box model, flexbox, grid, alignment, gap and sizing.","Build a holy-grail layout, a card grid and a centered modal using only CSS.","Explain when to choose flex versus grid."],
+[14,1,"Browser APIs and DOM events","DOM events, bubbling, capturing, delegation, storage and browser APIs.","Build a searchable interactive list using event delegation where appropriate.","Explain event bubbling and delegation."],
+[15,2,"React architecture and rendering","JSX, components, render phase, commit phase and reconciliation overview.","Build a small component tree and trace state-driven rendering.","Explain what causes a React component to render."],
+[16,2,"Virtual DOM, reconciliation and Fiber","Element trees, keys, reconciliation and high-level Fiber scheduling concepts.","Create examples showing why stable keys matter; explain reconciliation at a high level.","Explain Fiber without claiming the Virtual DOM is a direct browser DOM copy."],
+[17,2,"CSS II: positioning, specificity, responsive","Cascade and specificity, positioning and stacking context, units, media/container queries, Tailwind versus CSS modules.","Build a sticky header, responsive navbar and tooltip with correct stacking.","Debug a specificity or z-index bug aloud."],
+[18,2,"State updates, useState and useReducer","State snapshots, batching, updater functions and reducer patterns.","Build a counter showing batching, then a cart manager with useReducer.","Explain why state is not immediately visible; choose useState or useReducer."],
+[19,2,"useEffect and cleanup","Effect lifecycle, dependencies, stale closures, cleanup and data fetching.","Implement API fetching with loading/error states and request cleanup.","Explain why effects run and how dependencies work."],
+[20,2,"useLayoutEffect and useRef","DOM measurement, refs, mutable values and layout timing.","Measure an element and build a focus-management example.","Compare useEffect and useLayoutEffect."],
+[21,2,"React revision and assessment","Review rendering, state and hooks.","Complete 30 React questions and a small coding assessment.","Explain a difficult hook behavior with a code example."],
+[22,2,"React performance and memoization","React.memo, useMemo, useCallback and profiling; avoid premature optimization.","Profile a component tree and fix unnecessary re-renders where measurable.","Explain when memoization helps and when it adds overhead."],
+[23,2,"Custom hooks","Hook composition, rules of hooks and reusable behavior.","Implement useDebounce, useLocalStorage and a reusable data hook.","Explain how custom hooks share logic without sharing state by default."],
+[24,2,"Context API and Redux Toolkit","Context propagation, Redux store, slices, selectors and state boundaries.","Build a small app with local state, context and Redux; compare trade-offs.","Decide where state should live."],
+[25,2,"RTK Query and server state","Queries, mutations, cache keys, invalidation, optimistic updates and loading states.","Build CRUD API integration with cache invalidation and error handling.","Explain client state versus server state."],
+[26,2,"Suspense, lazy loading and error boundaries","Code splitting, lazy, Suspense and error handling boundaries.","Lazy-load a route or feature and add an error boundary.","Explain what an error boundary catches and what it does not."],
+[27,2,"Forms, portals and component patterns","Controlled/uncontrolled inputs, portals, composition and reusable components.","Build a reusable modal and validated form.","Explain controlled versus uncontrolled inputs."],
+[28,2,"Modern React: concurrency, React 19, forms","useTransition, useDeferredValue, useSyncExternalStore, React 19 Actions/use/useOptimistic, React Compiler idea, React Hook Form + Zod.","Build a search with useTransition and a validated form with React Hook Form + Zod.","Explain what concurrent rendering changes; verify version details in current docs."],
+[29,3,"TypeScript foundations and utility types","type vs interface, unions, intersections; Partial, Pick, Omit, Record, ReturnType, keyof.","Type a realistic API response and derive model types from one base entity.","Explain Pick vs Omit and type vs interface."],
+[30,3,"Generics","Generic functions, constraints, inference and reusable types.","Build generic API response and data-table types.","Explain generic constraints."],
+[31,3,"Advanced TypeScript","Mapped, conditional and template-literal types, infer, strict tsconfig, runtime validation with Zod.","Write a typed API client with inferred response types.","Explain what infer and mapped types do."],
+[32,3,"Narrowing and type guards","typeof, in, instanceof, discriminated unions and custom type predicates.","Build typed API error handling with discriminated unions.","Explain how TypeScript narrows a union."],
+[33,3,"TypeScript with React","Typing hooks, events, refs, children, generic components and API data.","Build a small typed reusable component set.","Type a generic component and a form event."],
+[34,3,"Next.js setup and App Router","Next.js project structure, App Router conventions and rendering overview.","Create a Next.js TypeScript application and inspect its structure.","Explain the role of the app directory."],
+[35,3,"Routes, layouts and navigation","Pages, nested layouts, dynamic routes, loading and not-found files.","Build dashboard routes with shared layouts and navigation.","Explain nested layouts and dynamic route segments."],
+[36,3,"Server and Client Components","Server Component defaults, client boundaries, serializable props and browser APIs.","Implement server and client components and identify the boundary.","Explain why a component needs the use client directive."],
+[37,3,"Rendering strategies","CSR, SSR, SSG and ISR; trade-offs and use cases.","Compare rendering strategies for a public page and authenticated dashboard.","Choose a rendering strategy and justify it."],
+[38,3,"Data fetching and route states","Server-side fetching, loading UI, error UI and request patterns.","Fetch dashboard data and implement loading and error states.","Explain where data fetching should happen."],
+[39,3,"Caching and revalidation","Next.js caching concepts, revalidation and cache invalidation; version-sensitive behavior.","Implement a data refresh/revalidation flow using current Next.js documentation.","Explain what is cached and how it is refreshed in your implementation."],
+[40,3,"Route Handlers and API integration","HTTP methods, request/response handling and validation.","Create CRUD route handlers and connect the UI.","Explain when to use a Route Handler versus calling an external API."],
+[41,3,"Server Actions and forms","Server Actions, form submission, validation and pending states.","Implement a create/update workflow with server-side validation.","Explain the server/client responsibilities in form submission."],
+[42,3,"Authentication and authorization","Sessions, cookies, protected pages, roles and secure server checks.","Implement an authenticated dashboard flow using a suitable auth approach.","Distinguish authentication from authorization."],
+[43,3,"Middleware / Proxy and sessions","Request interception concepts, cookies, redirects and current Next.js conventions.","Protect selected routes and handle expired sessions.","Explain what belongs in request interception and what needs server authorization."],
+[44,3,"SEO, metadata and asset optimization","Metadata API, social previews, image optimization and font loading.","Optimize a public-facing page and verify metadata.","Explain SEO differences between client-only and server-rendered pages."],
+[45,3,"Next.js assessment","Review App Router, components, data fetching, caching and auth.","Build a small feature end-to-end and explain the architecture.","Complete a Next.js technical mock interview."],
+[46,4,"Arrays and complexity","Big O, traversal, searching and array patterns.","Solve Two Sum and Best Time to Buy/Sell Stock; start autocomplete machine coding.","Explain brute force and optimized complexity."],
+[47,4,"Array manipulation","In-place updates, duplicates, two-pass patterns and edge cases.","Solve Move Zeroes and Remove Duplicates; continue autocomplete.","Explain when an in-place solution is useful."],
+[48,4,"Strings","Character counts, normalization and palindrome patterns.","Solve Valid Anagram and Valid Palindrome; begin Kanban board exercise.","Explain string and array trade-offs in JavaScript."],
+[49,4,"Hash Maps and Sets","Frequency maps, membership checks and grouping.","Solve Group Anagrams and First Unique Character; continue Kanban board.","Explain why a hash map improves lookup in common cases."],
+[50,4,"Two pointers","Opposing pointers, fast/slow pointers and sorted-array patterns.","Solve 3Sum and Container With Most Water; start advanced data table.","Explain pointer movement and loop invariants."],
+[51,4,"Sliding window fundamentals","Fixed-size windows and rolling aggregates.","Solve Maximum Average Subarray; implement table filtering and sorting.","Explain how a sliding window avoids repeated work."],
+[52,4,"Sliding window advanced","Variable-size windows and frequency tracking.","Solve Longest Substring Without Repeating Characters; add pagination and selection.","Explain the window invariant."],
+[53,4,"Stack","LIFO, monotonic stack introduction and expression validation.","Solve Valid Parentheses and Min Stack; begin multi-step checkout.","Explain when a stack is appropriate."],
+[54,4,"Queue and linked lists","FIFO, linked-list nodes and pointer manipulation.","Implement a queue and solve Reverse Linked List; continue checkout.","Explain queue versus stack."],
+[55,4,"Binary search","Search space, boundaries, mid calculation and sorted assumptions.","Solve Search in Rotated Sorted Array; finish checkout validation.","Explain binary-search boundaries and complexity."],
+[56,4,"Recursion","Base cases, recursive calls, call stack and subsets.","Solve factorial and subsets; begin dashboard challenge.","Explain base case and recursion depth."],
+[57,4,"Trees","Tree representation, DFS, BFS and traversal.","Implement tree traversals and solve Maximum Depth; add dashboard data fetching.","Explain DFS versus BFS."],
+[58,4,"Sorting, heaps and tries","Merge/quick sort, heap and Top-K, trie for autocomplete.","Implement merge sort and a trie; solve Top K Frequent Elements; add dashboard filters.","Explain sort complexity and why autocomplete uses a trie."],
+[59,4,"Timed machine coding x3 + graphs","Graph BFS/DFS, intervals, time-boxing a UI task.","Three 45-minute timed UI builds (accordion, star rating, OTP input); solve Number of Islands and Merge Intervals.","Narrate decisions while coding under time pressure."],
+[60,4,"DSA and machine-coding assessment","Timed problem solving, debugging and communication.","Complete a 60–90 minute coding assessment and review dashboard challenge.","Identify your three biggest gaps."],
+[61,5,"Testing I: unit and React Testing Library","Vitest/Jest, isolation, RTL queries, async UI states.","Test utilities and a component with loading, success and error states.","Explain why tests should follow user behavior."],
+[62,5,"PWA I: service workers and caching","Service worker lifecycle, cache-first, network-first, stale-while-revalidate, Workbox, update flow.","Add a service worker with an offline fallback and update prompt to a small app.","Explain your PWA caching strategy and trade-offs using your Saba work."],
+[63,5,"Testing II: API mocks and Playwright","MSW, integration boundaries, Playwright locators and flows.","Test an API feature with failures; write one end-to-end flow.","Explain what to mock and what E2E covers."],
+[64,5,"PWA II: install, web push, offline sync","Manifest and installability, web push, background sync, image caching.","Document how your PWA handles install, push and offline; add push or an offline queue to a demo.","Explain a push notification flow end to end."],
+[65,5,"Frontend architecture","Feature-based organization, component boundaries and dependency direction.","Design a scalable folder structure for your SaaS dashboard.","Explain how architecture supports change."],
+[66,5,"Design with your own cases","Config-driven checkout with role-based visibility; async WebP variants with fallback.","Write a one-page design for each: data model, API, caching, failure modes.","Present both as system-design answers in 10 minutes."],
+[67,5,"Frontend system design: dashboard","Data flow, API boundaries, state ownership, pagination and component design.","Draw a scalable dashboard architecture and explain trade-offs.","Present the design in 10–15 minutes."],
+[68,5,"Frontend system design: chat","Real-time updates, optimistic UI, history, reconnection, idempotent replies, staff notes.","Design an omnichannel chat UI from your Saba experience, covering duplicate messages and reload recovery.","Explain pagination, real-time updates and idempotency."],
+[69,5,"Frontend system design: infinite scrolling","Cursor pagination, virtualization, loading, deduplication and scroll behavior.","Design and implement an infinite-scrolling list.","Explain how to prevent duplicate and excessive requests."],
+[70,5,"Performance and Core Web Vitals (real work)","Bundle analysis, code splitting, LCP, INP, CLS, profiling.","Gather before/after numbers for your WebP and PWA bundle work (Lighthouse, bundle size) and add them to the resume.","Explain one optimization with real measured numbers."],
+[71,5,"Accessibility","Semantic HTML, keyboard navigation, focus management and ARIA.","Audit key flows and fix accessibility issues.","Explain accessible forms and dialogs."],
+[72,5,"Browser rendering and networking","Critical rendering path, layout, paint, compositing, HTTP and caching basics.","Use browser DevTools to inspect loading and rendering.","Explain how a page gets from HTML to pixels."],
+[73,5,"CI/CD and deployment","Git workflows, build checks, environment variables and Docker basics.","Deploy the project and configure automated lint/test/build checks.","Explain your deployment pipeline."],
+[74,5,"Frontend security","XSS, CSRF, CSP, input validation, dependency risks and secure cookies.","Review your project for common frontend security mistakes.","Explain XSS and CSRF mitigations."],
+[75,5,"Real-work case studies","Saba, Qyrus and Credvent as architecture stories.","Prepare 5-10 minute walkthroughs: your role, decisions, trade-offs and numbers.","Present as an engineer who owned outcomes, not a feature list."],
+[76,6,"JavaScript interview round","Closures, event loop, promises, scope, this and browser concepts.","Answer 30 questions and code selected examples without notes.","Explain answers clearly and accurately."],
+[77,6,"React interview round","Rendering, hooks, effects, state, performance and architecture.","Answer 30 React questions and solve one component task.","Explain trade-offs rather than reciting definitions."],
+[78,6,"Next.js interview round","App Router, Server Components, rendering, fetching, caching and auth.","Answer 25 questions and implement a small Next.js feature.","Explain version-sensitive behavior using current docs."],
+[79,6,"TypeScript interview round","Generics, narrowing, utility types and React typing.","Answer 20 questions and type a small feature.","Write types without relying on any."],
+[80,6,"DSA timed assessment","Mixed easy/medium patterns and complexity analysis.","Solve two or three timed problems and review mistakes.","Communicate approach and complexity."],
+[81,6,"React machine-coding interview","Component decomposition, state, accessibility and edge cases.","Complete one 90-minute React challenge.","Build a working solution and explain decisions."],
+[82,6,"Frontend system-design interview","Scalability, data flow, rendering, caching and performance.","Design a scalable dashboard and discuss trade-offs.","Structure the answer from requirements to architecture."],
+[83,6,"Project deep dive","SABA, Qyrus, Credvent and your portfolio; ownership, challenges and outcomes.","Prepare detailed STAR/project narratives and architecture sketches.","Explain your personal contribution precisely."],
+[84,6,"Behavioral interview","Ownership, conflict, failure, collaboration and prioritization.","Prepare STAR answers for 6–8 common behavioral questions.","Give concise, specific examples."],
+[85,6,"Full mock: JavaScript + React + DSA","Simulate a technical screening.","Complete a timed mock and record weak areas.","Review correctness, clarity and speed."],
+[86,6,"Full mock: Next.js + machine coding","Simulate a framework and practical coding round.","Complete a timed mock and review the implementation.","Explain architecture while coding."],
+[87,6,"Weak-area revision","Use mock results to prioritize gaps.","Revisit the three weakest topics and redo failed questions.","Demonstrate improvement without notes."],
+[88,6,"Resume refresh, negotiation and offers","Update metrics, notice period and buyout, salary negotiation, comparing offers.","Refresh resume and LinkedIn from interview feedback; write negotiation scripts and an offer comparison sheet.","Answer expected CTC, notice period and why-leaving calmly."],
+[89,6,"Company-specific preparation","Research role requirements, interview format and product context.","Prepare for selected target-company interviews and tailor applications.","Map your experience to each job description."],
+[90,6,"Final assessment and job strategy","Review readiness, pipeline, feedback and next learning priorities.","Complete final mock, review application pipeline and plan follow-ups.","Set a realistic next 30-day interview strategy."]
+];
+const phases = [
+{n:1,title:"Phase 1 · JavaScript mastery",range:"Days 1–14",goal:"Build interview-level depth in execution, scope, asynchronous JavaScript and browser behavior."},
+{n:2,title:"Phase 2 · React in depth",range:"Days 15–28",goal:"Understand rendering, hooks, state management, performance and reusable architecture."},
+{n:3,title:"Phase 3 · TypeScript + Next.js",range:"Days 29–45",goal:"Become comfortable with advanced TypeScript and production-style Next.js App Router development."},
+{n:4,title:"Phase 4 · DSA + frontend machine coding",range:"Days 46–60",goal:"Practice core DSA patterns and timed frontend implementation."},
+{n:5,title:"Phase 5 · Testing, PWA, architecture + case studies",range:"Days 61–75",goal:"Demonstrate engineering maturity through testing, design, performance, security and real-work case studies."},
+{n:6,title:"Phase 6 · Interviews + job conversion",range:"Days 76–90",goal:"Convert preparation into technical interview performance and applications."}
+];
+const weeklyGoals=[
+"Explain execution context, scope and closures; solve output questions.",
+"Explain event loop and promises; implement debounce and throttle.",
+"Explain React rendering, reconciliation, state and effects.",
+"Use memoization appropriately; explain custom hooks and RTK Query.",
+"Use TypeScript generics and build the initial Next.js app.",
+"Build routes, server/client components, data fetching and API handlers.",
+"Complete Next.js authentication, metadata and a feature assessment.",
+"Solve core array/string/hash-map patterns and build interview components.",
+"Practice recursion, trees, sorting and testing fundamentals.",
+"Design frontend systems and improve measured project performance.",
+"Demonstrate architecture, accessibility, browser and security knowledge.",
+"Complete technical, project and behavioral mock interviews.",
+"Finalize profile, apply consistently and act on interview feedback."
+];
+const stateKey="frontend90dayTracker_v1";
+let state={completed:{},notes:{},weekly:{},startDate:"",log:{},pipeline:[],stories:{},dsa:[],lastExport:0};
+try{const saved=JSON.parse(localStorage.getItem(stateKey)||"{}");state={...state,...saved};}catch(e){}
+const curriculum=document.getElementById("curriculum");
+const weekly=document.getElementById("weekly");
+function save(){localStorage.setItem(stateKey,JSON.stringify(state));renderStats();}
+function renderStats(){
+ const count=Object.values(state.completed).filter(Boolean).length;
+ document.getElementById("doneCount").textContent=count+" / 90";
+ document.getElementById("percent").textContent=Math.round(count/90*100)+"%";
+ {const td=todayDay(),r=document.getElementById("remaining"),l=document.getElementById("remainingLbl");if(td>0){const gap=Math.min(90,td-1)-count;r.textContent=td>90?"Done":"Day "+td;l.textContent=gap>0?gap+" day(s) behind: use light days to catch up":"On track";}else{r.textContent=90-count;l.textContent="Days remaining (set a start date)";}}
+ document.getElementById("overallBar").style.width=(count/90*100)+"%";
+ document.getElementById("progressLabel").textContent=count===90?"All 90 days marked complete. Review your outcomes and continue interview practice.":count>=60?"Great progress. Focus on mock interviews and converting applications.":count>=30?"Good momentum. Keep building practical evidence and begin applying.":"Keep going — consistency matters more than speed.";
+ {const b=document.getElementById("backupNote"),dd=state.lastExport?Math.floor((Date.now()-state.lastExport)/864e5):-1;if(b)b.textContent=dd<0?"Progress lives only in this browser. No backup yet: export one weekly.":dd>=7?"Last backup "+dd+" days ago: export a fresh backup now.":"Last backup "+(dd===0?"today":dd+" day(s) ago")+". Export weekly.";}let best=0,run=0;for(let i=1;i<=90;i++){run=state.completed[i]?run+1:0;best=Math.max(best,run);}document.getElementById("streak").textContent=best;
+}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase(),pf=document.getElementById("phaseFilter").value,sf=document.getElementById("statusFilter").value;
+ curriculum.innerHTML="";
+ phases.forEach(p=>{
+  if(pf!=="all"&&pf!==String(p.n))return;
+  const list=days.filter(d=>d[1]===p.n).filter(d=>([d[2],d[3],d[4],d[5]].join(" ").toLowerCase().includes(q))).filter(d=>sf==="all"||(sf==="done"&&state.completed[d[0]])||(sf==="todo"&&!state.completed[d[0]]));
+  if(!list.length)return;
+  const section=document.createElement("section");section.className="phase";
+  const head=document.createElement("div");head.className="phase-head";
+  const completed=days.filter(d=>d[1]===p.n&&state.completed[d[0]]).length,total=days.filter(d=>d[1]===p.n).length;
+  head.innerHTML=`<div><h2>${p.title}</h2><p>${p.range} · ${p.goal}</p></div><div class="phase-progress">${completed}/${total} days completed</div>`;
+  const grid=document.createElement("div");grid.className="days";
+  list.forEach(d=>{
+   const card=document.createElement("article");card.className="day-card"+(state.completed[d[0]]?" completed":"")+(d[0]===todayDay()?" today":"");
+   const safeNote=(state.notes[d[0]]||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+   card.innerHTML=`<div class="day-top"><div><div class="day-num">Day ${d[0]}${dateLbl(d[0])} · ${p.range}</div><h3>${d[2]}</h3></div><span class="pill">${state.completed[d[0]]?"Completed":"To do"}</span></div>
+    <div class="detail"><b>Learn</b><p>${d[3]}</p></div>
+    <div class="detail"><b>Practical assignment</b><p>${d[4]}</p></div>
+    <div class="detail"><b>Interview checkpoint</b><p>${d[5]}</p></div>${extra(d[0],p)}
+    <label class="day-check"><input type="checkbox" ${state.completed[d[0]]?"checked":""} data-day="${d[0]}"> Mark Day ${d[0]} complete</label>
+    <textarea class="notes" data-note="${d[0]}" placeholder="Your notes: what you learned, mistakes, questions to revisit…">${safeNote}</textarea>`;
+   grid.appendChild(card);
+  });
+  section.append(head,grid);curriculum.appendChild(section);
+ });
+ curriculum.querySelectorAll("input[data-day]").forEach(el=>el.addEventListener("change",e=>{state.completed[e.target.dataset.day]=e.target.checked;save();render();}));
+ curriculum.querySelectorAll("textarea[data-note]").forEach(el=>el.addEventListener("input",e=>{state.notes[e.target.dataset.note]=e.target.value;save();}));
+ renderStats();
+}
+weeklyGoals.forEach((goal,i)=>{const div=document.createElement("label");div.className="week";div.innerHTML=`<input type="checkbox" data-week="${i}" ${state.weekly[i]?"checked":""}><div><strong>Week ${i+1} · Days ${i*7+1}–${Math.min((i+1)*7,90)}</strong><span>${goal}</span></div>`;weekly.appendChild(div);});
+weekly.querySelectorAll("input").forEach(el=>el.addEventListener("change",e=>{state.weekly[e.target.dataset.week]=e.target.checked;save();}));
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("phaseFilter").addEventListener("change",render);
+document.getElementById("statusFilter").addEventListener("change",render);
+const start=document.getElementById("startDate");start.value=state.startDate||"";start.addEventListener("change",()=>{state.startDate=start.value;save();render();});
+document.getElementById("exportBtn").addEventListener("click",()=>{state.lastExport=Date.now();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="frontend-90-day-progress.json";a.click();URL.revokeObjectURL(a.href);});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const incoming=JSON.parse(await file.text());if(!incoming||typeof incoming!=="object")throw new Error();state={completed:incoming.completed||{},notes:incoming.notes||{},weekly:incoming.weekly||{},startDate:incoming.startDate||"",log:incoming.log||{},pipeline:incoming.pipeline||[],stories:incoming.stories||{},dsa:incoming.dsa||[],lastExport:incoming.lastExport||0};save();start.value=state.startDate;weekly.querySelectorAll("input").forEach(el=>el.checked=!!state.weekly[el.dataset.week]);render();renderExtras();alert("Progress imported.");}catch(err){alert("Could not import this progress file. Please select a valid tracker JSON export.");}e.target.value="";});
+const C={1:"Baseline diagnostic (replaces today's DSA and revision slots): 20 JS output questions, 1 React component in 30 min, 1 DSA medium. Record scores in notes.",2:"Rewrite resume: add real metrics (bundle size, Lighthouse, load time), ownership, team size and scale; trim Laravel/Filament bullets.",3:"Update LinkedIn, GitHub READMEs, portfolio, Naukri/Instahyre/Wellfound/Cutshort; prepare answers for the 2019-2022 timeline and the 2025 client switches.",4:"Build a target list of 30 product companies in 3 tiers; check pay bands on levels.fyi and AmbitionBox.",5:"List 15 contacts (ex-colleagues, college, LinkedIn) for referrals; send the first 3 messages.",23:"Start applying: about 5 applications and 3 referral asks per week from now on.",30:"Mock interview with a real person; log feedback in notes.",44:"Mock interview with a real person; log feedback in notes.",58:"Mock interview with a real person; log feedback in notes.",72:"Mock interview with a real person; log feedback in notes.",45:"Send a batch of Tier 2 applications; use early interviews as practice.",60:"Send Tier 1 applications and ask for referrals after this assessment."};
+const dsaWeek=["Arrays/hashing: Two Sum, Contains Duplicate, Valid Anagram.","Strings/two pointers: Valid Palindrome, Reverse String, Longest Common Prefix.","Stack/queue: Valid Parentheses, Min Stack, Queue using Stacks.","Sliding window/prefix sums: Best Time to Buy/Sell Stock, Maximum Subarray, Subarray Sum Equals K.","Binary search: Binary Search, Search Insert Position, First Bad Version.","Linked list/recursion: Reverse Linked List, Merge Two Sorted Lists, Climbing Stairs.","Trees intro: Maximum Depth, Invert Binary Tree; redo 3 earlier problems.","Redo problems you failed.","Redo problems you failed.","Graphs/heaps: Number of Islands, Top K Frequent Elements, Kth Largest.","Tries/intervals/DP: Implement Trie, Merge Intervals, House Robber, Coin Change.","Timed mixed set: 2 problems in 45 min; redo failures.","Timed mixed set; revise weak patterns."];
+const mcList=["Autocomplete/typeahead","Accordion + tabs","Star rating","Modal + toast","Infinite scroll feed","File explorer (recursive)","Nested comments","Multi-select dropdown","OTP input","Image carousel","Todo with filters","Data table with sort/pagination"];
+const storyT=["Saba: multilingual checkout configuration","Saba: WebP delivery and PWA bundle optimisation","Saba: idempotent order replies and reload recovery","Saba: login lockouts and session handling","Qyrus: virtualized tables and XFlow mapping","A conflict or disagreement","A mistake or failure and what changed","Learning a new stack under a deadline"];
+const logCols=["DSA solved","Timed reps","Mocks","Applications","Referral asks","Interviews"],stat=["Wishlist","Applied","Screening","Interview","Offer","Rejected","Withdrawn"];
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+function careerFor(d){if(d%7===0)return"";const m=[];if(C[d])m.push(C[d]);if(d>1&&d%7===1)m.push("Weekly routine: update the Job pipeline and write 1 STAR story.");if(!C[d]&&d>23&&d<76&&(d%7===2||d%7===5))m.push("Applications/referrals (45 min): 2-3 per session; log in Job pipeline.");if(d>=76&&!C[d])m.push("Daily: 1-2 applications or follow-ups; update the Job pipeline.");return m.join(" ");}
+function extra(d,p){let h="";const L=d%7===0;if(L)h+='<div class="detail light"><b>Light day (60-90 min, no heavy new work)</b><p>Skim the Learn section, build only a 20-minute version of the practical, redo 3 failed problems from this week, review mistakes from the last 6 days and finish the weekly review. Defer the rest.</p></div>';if(!L&&p.n!==4&&d!==1)h+=`<div class="detail"><b>DSA (45 min)</b><p>${dsaWeek[Math.min(Math.floor((d-1)/7),12)]}</p></div>`;if(!L&&d%7===6&&d>=27&&(d<46||d>60))h+=`<div class="detail"><b>Timed machine-coding rep (60 min, replaces the hands-on slot)</b><p>${mcList[Math.floor((d-27)/7)%mcList.length]}: no AI or autocomplete, 45 min build, 15 min review.</p></div>`;const c=careerFor(d);if(c)h+=`<div class="detail career"><b>Career task (uses the revision slot, no extra hours)</b><p>${c}</p></div>`;return h;}
+function startD(){return state.startDate?new Date(state.startDate+"T00:00:00"):null}
+function todayDay(){const s=startD();if(!s)return 0;const t=new Date();t.setHours(0,0,0,0);return Math.floor((t-s)/864e5)+1}
+function dateLbl(n){const s=startD();if(!s)return"";s.setDate(s.getDate()+n-1);return" · "+s.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function renderJobs(){const t=document.getElementById("jobT");let h="<tr><th>Company</th><th>Role</th><th>Tier</th><th>Referral</th><th>Status</th><th>Applied</th><th>Follow-up</th><th>Notes</th><th></th></tr>";const opt=(a,v)=>a.map(x=>`<option${v==x?" selected":""}>${x}</option>`).join("");state.pipeline.forEach((r,i)=>{h+=`<tr data-i="${i}"><td><input data-f="company" value="${esc(r.company)}"></td><td><input data-f="role" value="${esc(r.role)}"></td><td><select data-f="tier">${opt([1,2,3],r.tier)}</select></td><td><select data-f="ref">${opt(["No","Yes"],r.ref)}</select></td><td><select data-f="status">${opt(stat,r.status)}</select></td><td><input type="date" data-f="applied" value="${r.applied||""}"></td><td><input type="date" data-f="follow" value="${r.follow||""}"></td><td><input data-f="notes" value="${esc(r.notes)}"></td><td><button class="danger" data-del="${i}">x</button></td></tr>`});t.innerHTML=h;t.querySelectorAll("[data-f]").forEach(el=>el.addEventListener("input",e=>{state.pipeline[e.target.closest("tr").dataset.i][e.target.dataset.f]=e.target.value;save();}));t.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",e=>{state.pipeline.splice(+e.target.dataset.del,1);save();renderJobs();}));}
+function renderExtras(){const lt=document.getElementById("logT");let h="<tr><th>Week</th>"+logCols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";for(let w=0;w<13;w++)h+=`<tr><td>W${w+1}</td>`+logCols.map((c,i)=>`<td><input type="number" min="0" data-k="${w}_${i}" value="${state.log[w+"_"+i]||""}"></td>`).join("")+"</tr>";h+="<tr><th>Total</th>"+logCols.map((c,i)=>`<th id="lt${i}"></th>`).join("")+"</tr>";lt.innerHTML=h;const tot=()=>logCols.forEach((c,i)=>{let s=0;for(let w=0;w<13;w++)s+=+state.log[w+"_"+i]||0;document.getElementById("lt"+i).textContent=s;});lt.querySelectorAll("input").forEach(el=>el.addEventListener("input",e=>{state.log[e.target.dataset.k]=e.target.value;save();tot();}));tot();renderDsa();renderJobs();const st=document.getElementById("stories");st.innerHTML="";storyT.forEach((t,i)=>{const d=document.createElement("div");d.innerHTML=`<strong style="font-size:13px">${t}</strong>`;const ta=document.createElement("textarea");ta.className="notes";ta.style.minHeight="90px";ta.placeholder="Situation, task, action, result (with numbers), what you would do differently";ta.value=state.stories[i]||"";ta.addEventListener("input",()=>{state.stories[i]=ta.value;save();});d.appendChild(ta);st.appendChild(d);});}
+document.getElementById("addJob").addEventListener("click",()=>{state.pipeline.push({company:"",role:"",tier:1,ref:"No",status:"Wishlist"});save();renderJobs();});
+const dsaSt=["Solved","Revisit","In progress","Stuck"],dsaPat=["Arrays","Hash Map","Two Pointers","Sliding Window","Stack","Queue","Linked List","Binary Search","Recursion","Trees","Graphs","Heap","Trie","Intervals","DP","Sorting","Strings","Other"],dsaDif=["Easy","Medium","Hard"];
+function renderDsa(){const t=document.getElementById("dsaT");const opt=(a,v)=>a.map(x=>`<option${v==x?" selected":""}>${x}</option>`).join("");let h="<tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Time (min)</th><th>Status</th><th>Date</th><th>Where I struggled</th><th></th></tr>";state.dsa.forEach((r,i)=>{h+=`<tr data-i="${i}"><td><input data-f="name" value="${esc(r.name)}"></td><td><select data-f="pat">${opt(dsaPat,r.pat)}</select></td><td><select data-f="dif">${opt(dsaDif,r.dif)}</select></td><td><input type="number" min="0" data-f="time" value="${r.time||""}"></td><td><select data-f="st">${opt(dsaSt,r.st)}</select></td><td><input type="date" data-f="date" value="${r.date||""}"></td><td><input data-f="note" value="${esc(r.note)}"></td><td><button class="danger" data-del="${i}">x</button></td></tr>`});t.innerHTML=h;sum();t.querySelectorAll("[data-f]").forEach(el=>el.addEventListener("input",e=>{state.dsa[e.target.closest("tr").dataset.i][e.target.dataset.f]=e.target.value;save();sum();}));t.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",e=>{state.dsa.splice(+e.target.dataset.del,1);save();renderDsa();}));function sum(){const R=state.dsa.filter(r=>(r.name||"").trim()),n=s=>R.filter(r=>r.st===s).length;document.getElementById("dsaSum").textContent=R.length+" logged · "+n("Solved")+" solved · "+n("In progress")+" in progress · "+n("Revisit")+" to revisit · "+n("Stuck")+" stuck";}}
+document.getElementById("addDsa").addEventListener("click",()=>{state.dsa.push({name:"",pat:"Arrays",dif:"Easy",st:"In progress",date:new Date().toLocaleDateString("en-CA")});save();renderDsa();});
+render();renderExtras();
+</script>
+</body>
+</html>
