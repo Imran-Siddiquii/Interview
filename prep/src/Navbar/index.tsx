@@ -16,7 +16,7 @@ import { Link, NavLink } from 'react-router-dom';
 
 const pages = [
   { name: 'User Management Dashboard', path: '/userDashboard' },
-  { name: 'Pricing', path: '/pricing' },
+  { name: 'Employee Management', path: '/employeeManagement' },
   { name: 'Blog', path: '/blog' },
 ];
 
