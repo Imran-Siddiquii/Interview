@@ -1,4 +1,5 @@
 import React from 'react';
+import UserProfile from '../day4/UserProfile.tsx';
 const initialEmployees = [
   { id: 1, name: 'Rahul Sharma', department: 'Engineering', active: true },
   { id: 2, name: 'Priya Singh', department: 'Design', active: true },
@@ -195,6 +196,7 @@ const EmployeeManagement = () => {
           })}
         </tbody>
       </table>
+      <UserProfile />
     </>
   );
 };
