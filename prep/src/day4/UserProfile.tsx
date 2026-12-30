@@ -1,4 +1,5 @@
 import React from 'react';
+import UpdateSkill from '../day6/UpdateSkill';
 
 const initialProfile = {
   id: 1,
@@ -106,7 +107,7 @@ const UserProfile = () => {
   };
   return (
     <>
-      <div>
+      {/* <div>
         <p>
           User Name : {user.name} <span> Email notification </span>
           <button onClick={() => sendNotification()}>
@@ -164,7 +165,9 @@ const UserProfile = () => {
         ))}
         <span>total number : {user.skills.length}</span>
         <div>{error && <div>{error}</div>}</div>
-      </div>
+      </div> */}
+
+      <UpdateSkill />
     </>
   );
 };
